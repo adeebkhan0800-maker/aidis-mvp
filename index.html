@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AIDIS — See every AI tool in your company</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0d12;
+    --bg-2: #0e1219;
+    --panel: #11151d;
+    --line: #1e2530;
+    --teal: #2dd4bf;
+    --teal-dim: #2dd4bf55;
+    --amber: #f5a623;
+    --violet: #9b8cf0;
+    --blue: #5b9df0;
+    --text: #eef1f5;
+    --text-dim: #8b93a3;
+    --text-faint: #545c6b;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background: radial-gradient(ellipse 1200px 800px at 50% -10%, #131a24 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; letter-spacing:0.02em; }
+  .display{ font-family:'Space Grotesk', sans-serif; }
+
+  /* ===== NAV ===== */
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 22px 6vw;
+    position:sticky; top:0; z-index:50;
+    background: rgba(10,13,18,0.75);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-links{ display:flex; align-items:center; gap:34px; }
+  .nav-links a{
+    color:var(--text-dim); text-decoration:none; font-size:14px; font-weight:500;
+    transition: color 0.2s ease;
+  }
+  .nav-links a:hover{ color:var(--text); }
+  .nav-actions{ display:flex; align-items:center; gap:16px; }
+  .nav-login{ color:var(--text-dim); text-decoration:none; font-size:14px; font-weight:500; }
+  .btn-nav{
+    background: var(--teal); color:#08110f; font-weight:600; font-size:13.5px;
+    padding:10px 20px; border-radius:7px; border:none; cursor:pointer; text-decoration:none;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:20px; letter-spacing:0.02em;
+  }
+  .logo-mark{
+    width:26px; height:26px; border-radius:50%;
+    border: 2px solid var(--teal);
+    position:relative;
+  }
+  .logo-mark::after{
+    content:''; position:absolute; top:50%; left:50%; width:4px; height:4px;
+    background:var(--teal); border-radius:50%; transform:translate(-50%,-50%);
+    box-shadow: 0 0 8px 2px var(--teal);
+  }
+  .nav-tag{
+    font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text-faint);
+    letter-spacing:0.08em; text-transform:uppercase;
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;
+    padding: 5vw 6vw 6vw;
+    display:grid; grid-template-columns: 1.1fr 0.9fr; gap:40px;
+    align-items:center;
+    min-height: 76vh;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:12px; color: var(--teal);
+    text-transform:uppercase; letter-spacing:0.15em; margin-bottom:22px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:''; width:7px; height:7px; background:var(--teal); border-radius:50%;
+    box-shadow:0 0 10px 2px var(--teal-dim);
+    animation: blink 1.8s ease-in-out infinite;
+  }
+  @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size: clamp(38px, 4.6vw, 64px);
+    line-height:1.04;
+    letter-spacing:-0.01em;
+    margin-bottom:22px;
+  }
+  h1 .accent{ color: var(--teal); }
+
+  .sub{
+    font-size:17px; line-height:1.6; color: var(--text-dim); max-width:480px; margin-bottom:34px;
+  }
+
+  .cta-row{ display:flex; gap:14px; align-items:center; }
+  .btn-primary{
+    background: var(--teal); color:#08110f; font-weight:600; font-size:14px;
+    padding:14px 26px; border-radius:8px; border:none; cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .btn-secondary{
+    background:transparent; color:var(--text); font-size:14px; font-weight:500;
+    padding:14px 22px; border-radius:8px; border:1px solid var(--line); cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+
+  /* ===== RADAR SIGNATURE ===== */
+  .radar-wrap{
+    position:relative;
+    aspect-ratio:1/1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .radar-ring{
+    position:absolute; border:1px solid var(--line); border-radius:50%;
+  }
+  .r1{ width:100%; height:100%; }
+  .r2{ width:74%; height:74%; }
+  .r3{ width:48%; height:48%; }
+  .r4{ width:22%; height:22%; border-color: var(--teal-dim); }
+
+  .radar-crosshair{
+    position:absolute; width:100%; height:1px; background:var(--line);
+  }
+  .radar-crosshair.vert{ width:1px; height:100%; }
+
+  .radar-sweep{
+    position:absolute; width:100%; height:100%; border-radius:50%;
+    background: conic-gradient(from 0deg, var(--teal-dim) 0deg, transparent 55deg, transparent 360deg);
+    animation: spin 5s linear infinite;
+    mix-blend-mode: screen;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  .blip{
+    position:absolute; width:9px; height:9px; border-radius:50%;
+    box-shadow: 0 0 0 5px currentColor, 0 0 16px 3px currentColor;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:0.35; } }
+  .b1{ top:18%; left:62%; color: var(--teal); }
+  .b2{ top:60%; left:22%; color: var(--amber); animation-delay:0.6s; }
+  .b3{ top:70%; left:68%; color: var(--violet); animation-delay:1.2s; }
+  .b4{ top:32%; left:30%; color: var(--blue); animation-delay:1.8s; }
+
+  .radar-center-label{
+    font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-faint);
+    position:absolute; bottom:-6px; left:50%; transform:translateX(-50%);
+    letter-spacing:0.1em; white-space:nowrap;
+  }
+
+  /* ===== STATS STRIP ===== */
+  .stats-strip{
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    display:grid; grid-template-columns: repeat(4, 1fr);
+    padding: 26px 6vw;
+  }
+  .stat{ padding: 0 20px; border-left:1px solid var(--line); }
+  .stat:first-child{ border-left:none; padding-left:0; }
+  .stat-num{ font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:28px; }
+  .stat-label{ font-size:12px; color:var(--text-faint); margin-top:4px; font-family:'JetBrains Mono', monospace; text-transform:uppercase; letter-spacing:0.06em;}
+
+  /* ===== FEATURES ===== */
+  .features{ padding: 8vw 6vw; }
+  .features-head{ margin-bottom: 54px; max-width:560px; }
+  .features-head .eyebrow{ margin-bottom:16px; }
+  .features-head h2{
+    font-family:'Space Grotesk', sans-serif; font-weight:600; font-size: clamp(26px,3vw,36px);
+    line-height:1.2; margin-bottom:14px;
+  }
+  .features-head p{ color:var(--text-dim); font-size:15px; line-height:1.6; }
+
+  .feature-grid{
+    display:grid; grid-template-columns: repeat(2, 1fr); gap:1px;
+    background: var(--line);
+    border:1px solid var(--line);
+  }
+  .feature-card{
+    background: var(--panel);
+    padding: 38px;
+    position:relative;
+    transition: background 0.25s ease;
+  }
+  .feature-card:hover{ background:#141a24; }
+  .feature-num{
+    font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text-faint);
+    margin-bottom:22px; display:block;
+  }
+  .feature-icon{
+    width:44px; height:44px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:22px; border:1px solid var(--line);
+  }
+  .feature-card h3{
+    font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:20px; margin-bottom:12px;
+  }
+  .feature-card p{ color:var(--text-dim); font-size:14px; line-height:1.65; max-width:360px; }
+  .feature-tag{
+    display:inline-block; margin-top:18px; font-family:'JetBrains Mono', monospace;
+    font-size:11px; padding:5px 10px; border-radius:5px; letter-spacing:0.04em;
+  }
+
+  .f1 .feature-icon{ color:var(--teal); }
+  .f2 .feature-icon{ color:var(--amber); }
+  .f3 .feature-icon{ color:var(--violet); }
+  .f4 .feature-icon{ color:var(--blue); }
+  .f1 .feature-tag{ background:#2dd4bf1a; color:var(--teal); }
+  .f2 .feature-tag{ background:#f5a6231a; color:var(--amber); }
+  .f3 .feature-tag{ background:#9b8cf01a; color:var(--violet); }
+  .f4 .feature-tag{ background:#5b9df01a; color:var(--blue); }
+
+  /* ===== FOOTER ===== */
+  footer{
+    padding: 40px 6vw; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+    color:var(--text-faint); font-size:13px; font-family:'JetBrains Mono', monospace;
+  }
+
+  /* ===== PRODUCT PREVIEW ===== */
+  .preview{ padding: 2vw 6vw 8vw; }
+  .preview-frame{
+    border:1px solid var(--line); border-radius:14px; overflow:hidden;
+    background: var(--bg-2);
+    box-shadow: 0 40px 80px -30px #000a, 0 0 0 1px #ffffff08;
+  }
+  .preview-topbar{
+    display:flex; align-items:center; gap:8px;
+    padding:14px 18px; border-bottom:1px solid var(--line);
+  }
+  .dot{ width:9px; height:9px; border-radius:50%; background:var(--line); }
+  .preview-topbar .path{
+    margin-left:14px; font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text-faint);
+  }
+  .dash{
+    display:grid; grid-template-columns: 200px 1fr; min-height:420px;
+  }
+  .dash-side{
+    border-right:1px solid var(--line); padding:20px 14px;
+  }
+  .dash-side .item{
+    font-size:13px; color:var(--text-faint); padding:9px 12px; border-radius:7px; margin-bottom:2px;
+    display:flex; align-items:center; gap:9px;
+  }
+  .dash-side .item.active{ background:#2dd4bf14; color:var(--teal); }
+  .dash-side .item .sq{ width:6px; height:6px; border-radius:2px; background:currentColor; opacity:0.6; }
+  .dash-main{ padding:24px; }
+  .dash-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px; }
+  .dash-card{
+    border:1px solid var(--line); border-radius:10px; padding:16px;
+    background: var(--panel);
+  }
+  .dash-card .k{ font-size:11px; color:var(--text-faint); font-family:'JetBrains Mono',monospace; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;}
+  .dash-card .v{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px; }
+  .dash-card .v.amber{ color:var(--amber); }
+  .dash-card .v.violet{ color:var(--violet); }
+  .dash-lower{ display:grid; grid-template-columns: 1.3fr 1fr; gap:12px; }
+  .dash-panel{ border:1px solid var(--line); border-radius:10px; padding:16px; background:var(--panel); }
+  .dash-panel .ph{ font-size:12px; color:var(--text-dim); margin-bottom:14px; font-weight:500; }
+  .bars{ display:flex; align-items:flex-end; gap:6px; height:90px; }
+  .bars span{ flex:1; background: linear-gradient(180deg, var(--teal), #2dd4bf33); border-radius:3px 3px 0 0; }
+  .rowline{ display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:12px; color:var(--text-dim);}
+  .rowline:last-child{ border-bottom:none; }
+  .badge-unverified{
+    font-family:'JetBrains Mono',monospace; font-size:10px; background:#f5a6231a; color:var(--amber);
+    padding:2px 7px; border-radius:4px;
+  }
+
+  /* ===== HOW IT WORKS ===== */
+  .how{ padding: 4vw 6vw 8vw; border-top:1px solid var(--line); }
+  .how-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); margin-top:44px; }
+  .how-step{ background:var(--bg); padding:32px; }
+  .how-step .step-n{ font-family:'Space Grotesk',sans-serif; font-size:34px; font-weight:700; color:var(--text-faint); margin-bottom:16px; }
+  .how-step h4{ font-family:'Space Grotesk',sans-serif; font-size:17px; margin-bottom:10px; }
+  .how-step p{ font-size:13.5px; color:var(--text-dim); line-height:1.6; }
+
+  /* ===== FINAL CTA ===== */
+  .final-cta{
+    margin: 0 6vw 8vw; padding: 60px 48px; border-radius:18px;
+    background: radial-gradient(ellipse 600px 300px at 20% 0%, #2dd4bf22, transparent 60%), var(--panel);
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between; gap:30px;
+  }
+  .final-cta h3{ font-family:'Space Grotesk',sans-serif; font-size:clamp(22px,2.6vw,30px); font-weight:600; max-width:460px; line-height:1.25; }
+  .final-cta-actions{ display:flex; gap:12px; flex-shrink:0; }
+
+  /* ===== SCROLL REVEAL ===== */
+  .reveal{ opacity:0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.in{ opacity:1; transform:none; }
+
+  /* ===== LOGO CLOUD ===== */
+  .logo-cloud{ padding: 4vw 6vw; }
+  .logo-cloud .lbl{
+    text-align:center; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-faint);
+    text-transform:uppercase; letter-spacing:0.12em; margin-bottom:28px;
+  }
+  .logo-row{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:24px;
+    opacity:0.55;
+  }
+  .logo-row .co{
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:18px; color:var(--text-dim);
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo-row .co::before{ content:''; width:7px; height:7px; border-radius:2px; background:var(--text-faint); }
+
+  /* ===== PRICING ===== */
+  .pricing{ padding: 6vw 6vw 8vw; border-top:1px solid var(--line); }
+  .pricing-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:44px; }
+  .price-card{
+    border:1px solid var(--line); border-radius:14px; padding:32px; background:var(--panel);
+    display:flex; flex-direction:column;
+  }
+  .price-card.featured{ border-color: var(--teal); background: linear-gradient(180deg, #2dd4bf0f, var(--panel) 40%); position:relative; }
+  .price-card .plan-tag{
+    position:absolute; top:-12px; left:28px; background:var(--teal); color:#08110f;
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; padding:4px 10px; border-radius:5px; font-weight:600;
+  }
+  .price-card .plan-name{ font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:600; margin-bottom:6px; }
+  .price-card .plan-desc{ font-size:13px; color:var(--text-faint); margin-bottom:22px; }
+  .price-card .plan-price{ font-family:'Space Grotesk',sans-serif; font-size:38px; font-weight:700; margin-bottom:2px; }
+  .price-card .plan-price span{ font-size:14px; color:var(--text-faint); font-weight:400; font-family:'Inter',sans-serif;}
+  .price-card .plan-note{ font-size:12px; color:var(--text-faint); margin-bottom:26px; }
+  .price-card ul{ list-style:none; margin-bottom:28px; flex-grow:1; }
+  .price-card li{
+    font-size:13.5px; color:var(--text-dim); padding:9px 0; border-top:1px solid var(--line);
+    display:flex; align-items:center; gap:10px;
+  }
+  .price-card li:first-child{ border-top:none; }
+  .price-card li::before{ content:'✓'; color:var(--teal); font-weight:700; font-size:12px; }
+  .price-card .btn-primary, .price-card .btn-secondary{ width:100%; text-align:center; }
+
+  /* ===== FAQ ===== */
+  .faq{ padding: 4vw 6vw 8vw; border-top:1px solid var(--line); }
+  .faq-list{ margin-top:38px; max-width:760px; }
+  .faq-item{ border-bottom:1px solid var(--line); padding:22px 0; }
+  .faq-item summary{
+    cursor:pointer; font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:500;
+    list-style:none; display:flex; justify-content:space-between; align-items:center;
+  }
+  .faq-item summary::-webkit-details-marker{ display:none; }
+  .faq-item summary::after{ content:'+'; color:var(--text-faint); font-size:20px; font-weight:400; transition:transform 0.2s ease; }
+  .faq-item[open] summary::after{ transform:rotate(45deg); }
+  .faq-item p{ margin-top:14px; font-size:14px; color:var(--text-dim); line-height:1.65; max-width:640px; }
+
+  /* ===== FULL FOOTER ===== */
+  .site-footer{
+    padding: 56px 6vw 30px; border-top:1px solid var(--line);
+  }
+  .footer-grid{
+    display:grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap:32px; margin-bottom:44px;
+  }
+  .footer-brand .logo{ margin-bottom:14px; }
+  .footer-brand p{ font-size:13.5px; color:var(--text-faint); max-width:260px; line-height:1.6; }
+  .footer-col h5{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-faint); text-transform:uppercase;
+    letter-spacing:0.08em; margin-bottom:16px;
+  }
+  .footer-col a{
+    display:block; color:var(--text-dim); text-decoration:none; font-size:13.5px; margin-bottom:12px;
+  }
+  .footer-col a:hover{ color:var(--text); }
+  .footer-bottom{
+    border-top:1px solid var(--line); padding-top:24px;
+    display:flex; justify-content:space-between; color:var(--text-faint); font-size:12.5px;
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  @media (max-width: 860px){
+    .hero{ grid-template-columns:1fr; padding-top:2vw; }
+    .radar-wrap{ max-width:320px; margin:0 auto; }
+    .stats-strip{ grid-template-columns: repeat(2,1fr); row-gap:20px; }
+    .stat{ border-left:none; padding-left:0; }
+    .feature-grid{ grid-template-columns:1fr; }
+    footer{ flex-direction:column; gap:10px; align-items:flex-start; }
+    .dash{ grid-template-columns:1fr; }
+    .dash-side{ display:none; }
+    .dash-cards{ grid-template-columns:1fr; }
+    .dash-lower{ grid-template-columns:1fr; }
+    .how-grid{ grid-template-columns:1fr; }
+    .final-cta{ flex-direction:column; align-items:flex-start; margin:0 5vw 12vw; padding:36px 26px; }
+    .nav-links{ display:none; }
+    .logo-row{ justify-content:center; }
+    .pricing-grid{ grid-template-columns:1fr; }
+    .footer-grid{ grid-template-columns:1fr 1fr; gap:28px; }
+    .footer-bottom{ flex-direction:column; gap:8px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><span class="logo-mark"></span>AIDIS</div>
+  <div class="nav-links">
+    <a href="#preview">Product</a>
+    <a href="#how">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <div class="nav-actions">
+    <a class="nav-login" href="#">Log in</a>
+    <a class="btn-nav" href="#">Join private beta</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow">Private beta — now onboarding first teams</div>
+    <h1>Every AI tool<br>your team uses.<br><span class="accent">One radar.</span></h1>
+    <p class="sub">AIDIS finds the AI tools running inside your company that IT never approved — and tells you exactly what they're costing you.</p>
+    <div class="cta-row">
+      <button class="btn-primary">Join private beta</button>
+      <button class="btn-secondary">See it scan →</button>
+    </div>
+  </div>
+
+  <div class="radar-wrap">
+    <div class="radar-ring r1"></div>
+    <div class="radar-ring r2"></div>
+    <div class="radar-ring r3"></div>
+    <div class="radar-ring r4"></div>
+    <div class="radar-crosshair"></div>
+    <div class="radar-crosshair vert"></div>
+    <div class="radar-sweep"></div>
+    <div class="blip b1"></div>
+    <div class="blip b2"></div>
+    <div class="blip b3"></div>
+    <div class="blip b4"></div>
+    <div class="radar-center-label">scanning 4 layers</div>
+  </div>
+</section>
+
+<div class="stats-strip">
+  <div class="stat"><div class="stat-num mono">14+</div><div class="stat-label">AI tools recognized</div></div>
+  <div class="stat"><div class="stat-num mono">&lt;2 min</div><div class="stat-label">setup per employee</div></div>
+  <div class="stat"><div class="stat-num mono">Weekly</div><div class="stat-label">digest, no login needed</div></div>
+  <div class="stat"><div class="stat-num mono">4</div><div class="stat-label">layers of visibility</div></div>
+</div>
+
+<section class="preview reveal" id="preview">
+  <div class="preview-frame">
+    <div class="preview-topbar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="path mono">app.aidis.io/dashboard</span>
+      <span class="path mono" style="margin-left:auto; color:var(--text-faint);">sample data</span>
+    </div>
+    <div class="dash">
+      <div class="dash-side">
+        <div class="item active"><span class="sq"></span>Discovery</div>
+        <div class="item"><span class="sq"></span>Cost Insights</div>
+        <div class="item"><span class="sq"></span>Risk Badges</div>
+        <div class="item"><span class="sq"></span>Weekly Digest</div>
+        <div class="item"><span class="sq"></span>Settings</div>
+      </div>
+      <div class="dash-main">
+        <div class="dash-cards">
+          <div class="dash-card"><div class="k">Tools found</div><div class="v">243</div></div>
+          <div class="dash-card"><div class="k">Est. monthly spend</div><div class="v amber">$128,540</div></div>
+          <div class="dash-card"><div class="k">Unverified tools</div><div class="v violet">7</div></div>
+        </div>
+        <div class="dash-lower">
+          <div class="dash-panel">
+            <div class="ph">Usage over last 30 days</div>
+            <div class="bars">
+              <span style="height:30%"></span><span style="height:45%"></span><span style="height:38%"></span>
+              <span style="height:60%"></span><span style="height:52%"></span><span style="height:74%"></span>
+              <span style="height:66%"></span><span style="height:85%"></span><span style="height:78%"></span>
+              <span style="height:95%"></span><span style="height:88%"></span><span style="height:100%"></span>
+            </div>
+          </div>
+          <div class="dash-panel">
+            <div class="ph">Recent detections</div>
+            <div class="rowline"><span>ChatGPT · Marketing</span><span class="mono">$20/mo</span></div>
+            <div class="rowline"><span>Claude · Engineering</span><span class="mono">$20/mo</span></div>
+            <div class="rowline"><span>Notion AI · Ops</span><span class="mono">$10/mo</span></div>
+            <div class="rowline"><span>ChatBase</span><span class="badge-unverified">unverified</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="logo-cloud reveal">
+  <div class="lbl">Detects usage across tools you already have</div>
+  <div class="logo-row">
+    <div class="co">Slack</div>
+    <div class="co">Notion</div>
+    <div class="co">Microsoft 365</div>
+    <div class="co">Google Workspace</div>
+    <div class="co">GitHub</div>
+  </div>
+</div>
+
+<section class="features reveal" id="features">
+  <div class="features-head">
+    <div class="eyebrow">The four layers</div>
+    <h2>Not a security suite. A radar.</h2>
+    <p>AIDIS doesn't try to lock everything down. It shows you what's actually happening — who's using what, what it costs, and what needs a second look — so you can decide.</p>
+  </div>
+
+  <div class="feature-grid">
+    <div class="feature-card f1">
+      <span class="feature-num mono">01 — DISCOVERY</span>
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      </div>
+      <h3>See what's actually running</h3>
+      <p>A lightweight browser extension quietly logs every visit to a known AI tool — ChatGPT, Claude, Midjourney, and more — so nothing stays invisible to IT.</p>
+      <span class="feature-tag">243 tools tracked</span>
+    </div>
+
+    <div class="feature-card f2">
+      <span class="feature-num mono">02 — COST</span>
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <h3>Know what you're spending</h3>
+      <p>Every tool gets an estimated monthly cost based on active users. Overlapping subscriptions — like three teams paying for three different chat assistants — get flagged for consolidation.</p>
+      <span class="feature-tag">Save on redundant spend</span>
+    </div>
+
+    <div class="feature-card f3">
+      <span class="feature-num mono">03 — RISK BADGE</span>
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 6v6c0 5 4 8.5 9 10 5-1.5 9-5 9-10V6z"/></svg>
+      </div>
+      <h3>Spot the unknowns</h3>
+      <p>Tools outside the verified list get flagged instantly — not with a false promise of full security, but a clear signal: this one's new, this one's unverified, take a look.</p>
+      <span class="feature-tag">Unverified tool alert</span>
+    </div>
+
+    <div class="feature-card f4">
+      <span class="feature-num mono">04 — WEEKLY DIGEST</span>
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      </div>
+      <h3>Stay in the loop, passively</h3>
+      <p>One email a week: new tools detected, this week's spend, anything unverified. No dashboard login required to stay ahead of shadow AI.</p>
+      <span class="feature-tag">Sent every Monday</span>
+    </div>
+  </div>
+</section>
+
+<section class="how reveal" id="how">
+  <div class="features-head">
+    <div class="eyebrow">From blind spot to visibility</div>
+    <h2>Three steps. No IT ticket required.</h2>
+  </div>
+  <div class="how-grid">
+    <div class="how-step">
+      <div class="step-n mono">01</div>
+      <h4>Install the extension</h4>
+      <p>Each employee adds a lightweight browser extension in under a minute — no VPN changes, no network reconfiguration.</p>
+    </div>
+    <div class="how-step">
+      <div class="step-n mono">02</div>
+      <h4>AIDIS starts scanning</h4>
+      <p>Every visit to a known AI tool is logged quietly in the background and pushed to your team's private dashboard.</p>
+    </div>
+    <div class="how-step">
+      <div class="step-n mono">03</div>
+      <h4>You see the full picture</h4>
+      <p>Open the dashboard, or just wait for Monday's digest — usage, spend, and unverified tools laid out clearly.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pricing reveal" id="pricing">
+  <div class="features-head">
+    <div class="eyebrow">Early access pricing</div>
+    <h2>Start seeing what you're missing.</h2>
+    <p>Private beta pricing, locked in for teams who join early. No setup fees, no long contracts.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="plan-name">Starter</div>
+      <div class="plan-desc">For small teams getting visibility for the first time</div>
+      <div class="plan-price">₹499 <span>/ employee / mo</span></div>
+      <div class="plan-note">Billed monthly, up to 50 employees</div>
+      <ul>
+        <li>AI tool discovery</li>
+        <li>Basic cost estimates</li>
+        <li>Weekly email digest</li>
+        <li>Email support</li>
+      </ul>
+      <button class="btn-secondary">Start free trial</button>
+    </div>
+    <div class="price-card featured">
+      <div class="plan-tag">MOST POPULAR</div>
+      <div class="plan-name">Growth</div>
+      <div class="plan-desc">For growing companies that want full cost control</div>
+      <div class="plan-price">₹899 <span>/ employee / mo</span></div>
+      <div class="plan-note">Billed monthly, up to 300 employees</div>
+      <ul>
+        <li>Everything in Starter</li>
+        <li>Overlap &amp; consolidation alerts</li>
+        <li>Unverified tool risk badges</li>
+        <li>Priority support</li>
+      </ul>
+      <button class="btn-primary">Start free trial</button>
+    </div>
+    <div class="price-card">
+      <div class="plan-name">Enterprise</div>
+      <div class="plan-desc">For larger orgs with custom compliance needs</div>
+      <div class="plan-price">Custom</div>
+      <div class="plan-note">Volume pricing, dedicated onboarding</div>
+      <ul>
+        <li>Everything in Growth</li>
+        <li>SSO &amp; custom integrations</li>
+        <li>Dedicated account manager</li>
+        <li>Custom reporting</li>
+      </ul>
+      <button class="btn-secondary">Talk to sales</button>
+    </div>
+  </div>
+</section>
+
+<section class="faq reveal" id="faq">
+  <div class="features-head">
+    <div class="eyebrow">Questions</div>
+    <h2>Before you ask</h2>
+  </div>
+  <div class="faq-list">
+    <details class="faq-item">
+      <summary>Do employees know they're being tracked?</summary>
+      <p>Yes — the extension is installed transparently by your IT team, and only logs visits to known AI tool domains, not general browsing.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Is this a full security platform?</summary>
+      <p>No. AIDIS focuses on visibility and cost — showing you what's running and what it costs. It's not a replacement for a dedicated security/DLP tool.</p>
+    </details>
+    <details class="faq-item">
+      <summary>How accurate are the cost estimates?</summary>
+      <p>Estimates are based on public list pricing for each tool's common paid tier. You can override them with your actual negotiated rates in Settings.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Can we self-host or keep data in-region?</summary>
+      <p>Enterprise plans support dedicated hosting and data residency requirements — talk to sales for details.</p>
+    </details>
+  </div>
+</section>
+
+<section class="final-cta reveal">
+  <h3>Your team is already using AI. Be one of the first to see how much of it you can't.</h3>
+  <div class="final-cta-actions">
+    <button class="btn-primary">Join private beta</button>
+    <button class="btn-secondary">Talk to us</button>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo"><span class="logo-mark"></span>AIDIS</div>
+      <p>AI Discovery &amp; Intelligence System — visibility and cost control for the AI tools your team already uses.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Product</h5>
+      <a href="#preview">Dashboard</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <div class="footer-col">
+      <h5>Company</h5>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+      <a href="#">Careers</a>
+    </div>
+    <div class="footer-col">
+      <h5>Legal</h5>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 AIDIS. Currently in private beta.</div>
+    <div>Built for teams who'd rather know.</div>
+  </div>
+</footer>
+
+<script>
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
